@@ -28,7 +28,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px;borde
 </style>
 </head>
 <body>
-<header><h1>HA-MEEM • Salary Making System</h1><p>Garments Payroll Calculator · বাংলা ও English</p></header>
+<header><h1>HA-MEEM • Salary Making System</h1><p>Garments Payroll Calculator · বাংলা ও English</p><p style="margin-top:8px;color:#fff;font-weight:700">মজুরি ভিত্তি: ১২ ডিসেম্বর ২০২৬ খসড়া সুপারিশ (চূড়ান্ত গেজেট নয়)</p></header>
 <div class="wrap">
 <div class="tabs no-print">
 <button class="tab active" data-tab="maker">বেতন তৈরি</button><button class="tab" data-tab="records">সংরক্ষিত বেতন</button><button class="tab" data-tab="settings">গ্রেড সেটিংস</button>
@@ -42,7 +42,9 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px;borde
 <label>বেতন মাস<input id="month" type="month" value="2026-12"></label>
 <label>কর্মচারীর আইডি<input id="empid" placeholder="যেমন: 10025"></label>
 <label>নাম<input id="name" placeholder="কর্মচারীর নাম"></label>
-<label>গ্রেড<select id="grade"><option value="1">১ম গ্রেড</option><option value="2">২য় গ্রেড</option><option value="3" selected>৩য় গ্রেড</option><option value="4">৪র্থ গ্রেড</option><option value="5">৫ম গ্রেড</option><option value="6">৬ষ্ঠ গ্রেড</option><option value="7">৭ম গ্রেড</option></select></label>
+<label>কারখানার নিজস্ব গ্রেড<select id="grade"><option value="1">১ম গ্রেড</option><option value="2">২য় গ্রেড</option><option value="3" selected>৩য় গ্রেড</option><option value="4">৪র্থ গ্রেড</option><option value="5">৫ম গ্রেড</option><option value="6">৬ষ্ঠ গ্রেড</option><option value="7">৭ম গ্রেড</option></select></label>
+<label>মজুরি শ্রেণি<select id="wageType"><option value="worker" selected>শ্রমিক (তফসিল-ক)</option><option value="employee">কর্মচারী (তফসিল-খ)</option></select></label>
+<label>খসড়া গেজেট গ্রেড<select id="gazetteGrade"><option value="1">১ম গ্রেড</option><option value="2" selected>২য় গ্রেড</option><option value="3">৩য় গ্রেড</option><option value="4">৪র্থ গ্রেড</option></select></label>
 <label>মাসিক বেসিক (৳)<input id="basic" type="number" min="0" value="9000"></label>
 <label>মোট ডিউটি দিন<input id="workdays" type="number" readonly value="27"></label>
 <label>উপস্থিত / ডিউটি দিন<input id="present" type="number" readonly value="27"></label>
@@ -70,8 +72,11 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px;borde
 <h2>ভাতা ও ওভারটাইম</h2>
 <div class="fields">
 <label>বাড়ি ভাড়া (%)<input id="housePct" type="number" min="0" value="50"></label>
-<label>মেডিকেল ভাতা (৳)<input id="medical" type="number" min="0" value="750"></label>
-<label>যাতায়াত / অন্যান্য (৳)<input id="otherAllow" type="number" min="0" value="0"></label>
+<label>মেডিকেল ভাতা (৳)<input id="medical" type="number" min="0" value="1000"></label>
+<label>পরিবহন ভাতা (৳)<input id="otherAllow" type="number" min="0" value="730"></label>
+<label>খাদ্য ভাতা (৳)<input id="foodAllow" type="number" min="0" value="1500"></label>
+<label>বার্ষিক ইনক্রিমেন্ট (%)<input id="incrementPct" type="number" min="0" value="5"></label>
+<label>ইনক্রিমেন্টের বছর<input id="incrementYears" type="number" min="0" value="0"></label>
 <label>OT করা দিন<input id="otDays" type="number" readonly value="0"></label>
 <label>প্রতি OT দিনে ঘণ্টা<input id="otPerDay" type="number" min="0" step=".5" value="3"></label>
 <label>মোট OT ঘণ্টা<input id="otHours" type="number" min="0" step=".5" readonly value="0"></label>
@@ -85,7 +90,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px;borde
 <label>কর্তন (৳)<input id="deduct" type="number" min="0" value="0"></label>
 </div>
 <div class="checkline"><input type="checkbox" id="otAuto" checked><label for="otAuto">বেসিক অনুযায়ী OT হার স্বয়ংক্রিয় হিসাব (বেসিক × ২ ÷ ২০৮)</label></div>
-<p class="muted">OT হারটি একটি হিসাবের ডিফল্ট। প্রতিষ্ঠানের অনুমোদিত নিয়ম ও প্রযোজ্য শ্রম আইন অনুযায়ী যাচাই করুন। প্রয়োজন হলে অটো অপশন বন্ধ করে হার লিখুন।</p>
+<p class="muted">OT হারটি খসড়া সুপারিশে নির্দিষ্ট করা নেই। এখানে বেসিক × ২ ÷ ২০৮ একটি হিসাবের ডিফল্ট; প্রযোজ্য শ্রম আইন ও প্রতিষ্ঠানের নিয়ম যাচাই করুন।</p>
 </div>
 <div class="card">
 <h2>বেতন হিসাবের সারাংশ</h2>
@@ -100,7 +105,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px;borde
 </div>
 <div class="card">
 <h2>গুরুত্বপূর্ণ নোট</h2>
-<p class="muted">এই অ্যাপটি স্থানীয়ভাবে এই ডিভাইসের ব্রাউজারে তথ্য সংরক্ষণ করে। কোনো সার্ভারে তথ্য পাঠায় না। অন্য ফোনে তথ্য স্বয়ংক্রিয়ভাবে যাবে না। গ্রেডভিত্তিক বেসিক “গ্রেড সেটিংস” থেকে আপনার প্রতিষ্ঠানের অনুমোদিত বেতন কাঠামো অনুযায়ী বসান।</p>
+<p class="muted">এই অ্যাপটি স্থানীয়ভাবে এই ডিভাইসের ব্রাউজারে তথ্য সংরক্ষণ করে। কোনো সার্ভারে তথ্য পাঠায় না। অন্য ফোনে তথ্য স্বয়ংক্রিয়ভাবে যাবে না। খসড়া ২০২৬-এর শ্রমিক/কর্মচারী তফসিল অনুযায়ী বেসিক ও ভাতা স্বয়ংক্রিয় বসে। কারখানার নিজস্ব গ্রেড আলাদা রাখা হয়েছে। এটি চূড়ান্ত গেজেট নয়।</p>
 <div class="pill">লোকাল স্টোরেজ • ইন্টারনেট ছাড়াও ব্যবহারযোগ্য</div>
 </div>
 </div>
@@ -110,10 +115,12 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px;borde
 </div>
 <script>
 const $=id=>document.getElementById(id), money=n=>'৳ '+(Number(n)||0).toLocaleString('en-BD',{maximumFractionDigits:2});
-const ids=['unit','month','empid','name','grade','basic','workdays','present','day','night','off','offday','housePct','medical','otherAllow','otHours','otRate','bonus','tiffinDays','tiffinRate','nightDays','nightRate','otherBonus','deduct'];
+const ids=['unit','month','empid','name','grade','basic','workdays','present','day','night','off','offday','housePct','medical','otherAllow','foodAllow','incrementPct','incrementYears','otHours','otRate','bonus','tiffinDays','tiffinRate','nightDays','nightRate','otherBonus','deduct'];
 let records=JSON.parse(localStorage.getItem('salaryRecords')||'[]');
 let gradeBasics=JSON.parse(localStorage.getItem('gradeBasics')||'{"1":0,"2":0,"3":9000,"4":0,"5":0,"6":0,"7":0}');
 let scheduleState={};
+const draftWages={worker:{1:{basic:12180,transport:730},2:{basic:11180,transport:730},3:{basic:10648,transport:700},4:{basic:9180,transport:730}},employee:{1:{basic:15380,transport:730},2:{basic:12520,transport:730},3:{basic:11850,transport:730},4:null}};
+function applyDraftWage(){const type=$('wageType').value,g=Number($('gazetteGrade').value),w=draftWages[type][g];if(!w){$('basic').value=0;$('medical').value=1000;$('housePct').value=50;$('otherAllow').value=730;$('foodAllow').value=1500;return;} $('basic').value=w.basic;$('housePct').value=50;$('medical').value=1000;$('otherAllow').value=w.transport;$('foodAllow').value=1500;calc();}
 const weekNames=['রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার','শনিবার'];
 function num(id){return Math.max(0,Number($(id).value)||0)}
 function selectedOffDays(){return [...document.querySelectorAll('.offweekday:checked')].map(x=>Number(x.value))}
@@ -133,15 +140,15 @@ function buildSchedule(){
  document.querySelectorAll('.otcheck').forEach(x=>x.addEventListener('change',()=>{scheduleState[x.dataset.day]=x.checked;buildSchedule();calc()}));calc();
 }
 function calc(){
- let basic=num('basic'), otRate=num('otRate');
+ let basic=num('basic')*Math.pow(1+num('incrementPct')/100,num('incrementYears')), otRate=num('otRate');
  if($('otAuto').checked){otRate=basic*2/208;$('otRate').value=otRate.toFixed(2)}
- let house=basic*num('housePct')/100, ot=num('otHours')*otRate, medical=num('medical'), other=num('otherAllow');
+ let house=basic*num('housePct')/100, ot=num('otHours')*otRate, medical=num('medical'), other=num('otherAllow'), food=num('foodAllow');
  let tiffin=num('tiffinDays')*num('tiffinRate'), night=num('nightDays')*num('nightRate'), bonus=num('bonus'), otherBonus=num('otherBonus'), deduct=num('deduct');
- let gross=basic+house+medical+other+ot+tiffin+night+bonus+otherBonus, net=Math.max(0,gross-deduct);
+ let gross=basic+house+medical+other+food+ot+tiffin+night+bonus+otherBonus, net=Math.max(0,gross-deduct);
  $('sday').textContent=num('day')+' দিন';$('snight').textContent=num('night')+' দিন';$('sot').textContent=num('otHours');
- const rows=[['বেসিক বেতন',basic],['বাড়ি ভাড়া',house],['মেডিকেল ভাতা',medical],['অন্যান্য ভাতা',other],['ওভারটাইম ('+num('otHours')+' ঘণ্টা)',ot],['টিফিন / নাস্তা বিল',tiffin],['নাইট বিল',night],['হাজিরা বোনাস',bonus],['অন্যান্য বোনাস',otherBonus],['মোট বেতন',gross],['কর্তন',-deduct]];
+ const rows=[['বেসিক বেতন',basic],['বাড়ি ভাড়া',house],['মেডিকেল ভাতা',medical],['পরিবহন ভাতা',other],['খাদ্য ভাতা',food],['ওভারটাইম ('+num('otHours')+' ঘণ্টা)',ot],['টিফিন / নাস্তা বিল',tiffin],['নাইট বিল',night],['হাজিরা বোনাস',bonus],['অন্যান্য বোনাস',otherBonus],['মোট বেতন',gross],['কর্তন',-deduct]];
  $('breakdown').innerHTML=rows.map(([k,v])=>'<tr><td>'+k+'</td><td style="text-align:right">'+money(v)+'</td></tr>').join('');
- $('net').textContent=money(net);return {basic,house,medical,other,ot,tiffin,night,bonus,otherBonus,deduct,gross,net,otRate};
+ $('net').textContent=money(net);return {basic,house,medical,other,food,ot,tiffin,night,bonus,otherBonus,deduct,gross,net,otRate};
 }
 function renderRecords(){$('recordRows').innerHTML=records.map(r=>'<tr><td>'+r.month+'</td><td>'+r.empid+'</td><td>'+r.name+'</td><td>'+r.unit+'</td><td>'+r.grade+'</td><td>'+money(r.net)+'</td></tr>').join('')||'<tr><td colspan="6">কোনো রেকর্ড নেই</td></tr>'}
 function saveRecord(){let c=calc(),r={};ids.forEach(i=>r[i]=$(i).value);Object.assign(r,c);records.unshift(r);localStorage.setItem('salaryRecords',JSON.stringify(records));renderRecords();alert('বেতন সংরক্ষণ হয়েছে।')}
@@ -151,11 +158,12 @@ ids.forEach(i=>$(i).addEventListener('input',()=>{if(i==='month')scheduleState={
 document.querySelectorAll('.offweekday').forEach(x=>x.addEventListener('change',buildSchedule));
 $('otAuto').addEventListener('change',calc);
 $('grade').addEventListener('change',()=>{let v=gradeBasics[$('grade').value];if(v>0)$('basic').value=v;calc()});
+$('wageType').addEventListener('change',applyDraftWage);$('gazetteGrade').addEventListener('change',applyDraftWage);
 $('save').onclick=saveRecord;$('reset').onclick=()=>{if(confirm('ফর্মের তথ্য রিসেট করবেন?'))location.reload()};
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['maker','records','settings'].forEach(s=>$(s).classList.toggle('hidden',s!==b.dataset.tab));if(b.dataset.tab==='records')renderRecords();if(b.dataset.tab==='settings')renderGradeSettings()});
 $('saveSettings').onclick=()=>{Object.keys(gradeBasics).forEach(g=>gradeBasics[g]=Number($('g'+g).value)||0);localStorage.setItem('gradeBasics',JSON.stringify(gradeBasics));if(gradeBasics[$('grade').value]>0)$('basic').value=gradeBasics[$('grade').value];calc();alert('গ্রেড সেটিংস সংরক্ষণ হয়েছে')};
 $('clear').onclick=()=>{if(confirm('সব সংরক্ষিত রেকর্ড মুছবেন?')){records=[];localStorage.removeItem('salaryRecords');renderRecords()}};
 $('export').onclick=()=>{let csv=['Month,ID,Name,Unit,Grade,Basic,OT Hours,OT Amount,Net Salary',...records.map(r=>[r.month,r.empid,r.name,r.unit,r.grade,r.basic,r.otHours,r.ot,r.net].map(x=>'"'+String(x??'').replaceAll('"','""')+'"').join(','))].join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='salary-records.csv';a.click();URL.revokeObjectURL(a.href)};
-renderGradeSettings();buildSchedule();renderRecords();
+renderGradeSettings();applyDraftWage();buildSchedule();renderRecords();
 </script>
 </body></html>
