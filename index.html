@@ -44,13 +44,27 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px;borde
 <label>নাম<input id="name" placeholder="কর্মচারীর নাম"></label>
 <label>গ্রেড<select id="grade"><option value="1">১ম গ্রেড</option><option value="2">২য় গ্রেড</option><option value="3" selected>৩য় গ্রেড</option><option value="4">৪র্থ গ্রেড</option><option value="5">৫ম গ্রেড</option><option value="6">৬ষ্ঠ গ্রেড</option><option value="7">৭ম গ্রেড</option></select></label>
 <label>মাসিক বেসিক (৳)<input id="basic" type="number" min="0" value="9000"></label>
-<label>মাসের মোট কর্মদিবস<input id="workdays" type="number" min="0" value="26"></label>
-<label>উপস্থিত দিন<input id="present" type="number" min="0" value="26"></label>
-<label>ডে শিফট দিন<input id="day" type="number" min="0" value="13"></label>
-<label>নাইট শিফট দিন<input id="night" type="number" min="0" value="13"></label>
-<label>অফ ডে সংখ্যা<input id="off" type="number" min="0" value="4"></label>
-<label>অফ ডে কোন বার<input id="offday" placeholder="যেমন: শুক্রবার"></label>
+<label>মোট ডিউটি দিন<input id="workdays" type="number" readonly value="27"></label>
+<label>উপস্থিত / ডিউটি দিন<input id="present" type="number" readonly value="27"></label>
+<label>ডে শিফট দিন<input id="day" type="number" readonly value="14"></label>
+<label>নাইট শিফট দিন<input id="night" type="number" readonly value="13"></label>
+<label>মোট অফ-ডে<input id="off" type="number" readonly value="4"></label>
+<label>অফ-ডে বার<input id="offday" readonly value="শুক্রবার"></label>
+<label>১ তারিখের শিফট<select id="shiftStart"><option value="day">ডে</option><option value="night">নাইট</option></select></label>
 </div>
+</div>
+<div class="card">
+<h2>মাসের ক্যালেন্ডার ও OT নির্বাচন</h2>
+<p class="muted">অফ-ডে হিসেবে যে বারগুলো প্রযোজ্য সেগুলো নির্বাচন করুন। ১ তারিখের শিফট থেকে প্রতি ৭ দিন পর ডে/নাইট শিফট পালাক্রমে হিসাব হবে। প্রতিটি ডিউটি দিনে OT ডিফল্টভাবে চালু থাকবে; OT না করলে তার টিক তুলে দিন।</p>
+<div class="fields" id="offWeekdays"><label class="checkline"><input type="checkbox" class="offweekday" value="0" >রবিবার</label>
+<label class="checkline"><input type="checkbox" class="offweekday" value="1" >সোমবার</label>
+<label class="checkline"><input type="checkbox" class="offweekday" value="2" >মঙ্গলবার</label>
+<label class="checkline"><input type="checkbox" class="offweekday" value="3" >বুধবার</label>
+<label class="checkline"><input type="checkbox" class="offweekday" value="4" >বৃহস্পতিবার</label>
+<label class="checkline"><input type="checkbox" class="offweekday" value="5" checked>শুক্রবার</label>
+<label class="checkline"><input type="checkbox" class="offweekday" value="6" >শনিবার</label></div>
+<div style="overflow:auto;margin-top:12px"><table><thead><tr><th>তারিখ</th><th>বার</th><th>শিফট</th><th>অবস্থা</th><th>OT</th></tr></thead><tbody id="calendarRows"></tbody></table></div>
+<p class="muted" id="calendarSummary"></p>
 </div>
 <div class="card">
 <h2>ভাতা ও ওভারটাইম</h2>
@@ -58,7 +72,9 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px;borde
 <label>বাড়ি ভাড়া (%)<input id="housePct" type="number" min="0" value="50"></label>
 <label>মেডিকেল ভাতা (৳)<input id="medical" type="number" min="0" value="750"></label>
 <label>যাতায়াত / অন্যান্য (৳)<input id="otherAllow" type="number" min="0" value="0"></label>
-<label>OT ঘণ্টা<input id="otHours" type="number" min="0" step=".5" value="0"></label>
+<label>OT করা দিন<input id="otDays" type="number" readonly value="0"></label>
+<label>প্রতি OT দিনে ঘণ্টা<input id="otPerDay" type="number" min="0" step=".5" value="3"></label>
+<label>মোট OT ঘণ্টা<input id="otHours" type="number" min="0" step=".5" readonly value="0"></label>
 <label>OT প্রতি ঘণ্টার হার (৳)<input id="otRate" type="number" min="0" step=".01" value="0"></label>
 <label>হাজিরা বোনাস (৳)<input id="bonus" type="number" min="0" value="725"></label>
 <label>টিফিন/নাস্তা বিলের দিন<input id="tiffinDays" type="number" min="0" value="26"></label>
@@ -97,7 +113,25 @@ const $=id=>document.getElementById(id), money=n=>'৳ '+(Number(n)||0).toLocale
 const ids=['unit','month','empid','name','grade','basic','workdays','present','day','night','off','offday','housePct','medical','otherAllow','otHours','otRate','bonus','tiffinDays','tiffinRate','nightDays','nightRate','otherBonus','deduct'];
 let records=JSON.parse(localStorage.getItem('salaryRecords')||'[]');
 let gradeBasics=JSON.parse(localStorage.getItem('gradeBasics')||'{"1":0,"2":0,"3":9000,"4":0,"5":0,"6":0,"7":0}');
+let scheduleState={};
+const weekNames=['রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার','শনিবার'];
 function num(id){return Math.max(0,Number($(id).value)||0)}
+function selectedOffDays(){return [...document.querySelectorAll('.offweekday:checked')].map(x=>Number(x.value))}
+function buildSchedule(){
+ const v=$('month').value;if(!v)return;
+ const parts=v.split('-').map(Number),yr=parts[0],mo=parts[1],daysInMonth=new Date(yr,mo,0).getDate(),offDays=selectedOffDays();
+ let duty=0,off=0,day=0,night=0,otDays=0,otHours=0,rows=[];
+ for(let d=1;d<=daysInMonth;d++){
+  const wd=new Date(yr,mo-1,d).getDay(),isOff=offDays.includes(wd),shift=(Math.floor((d-1)/7)%2===0)?$('shiftStart').value:($('shiftStart').value==='day'?'night':'day');
+  const key=String(d),doOt=isOff?false:(scheduleState[key]===undefined?true:!!scheduleState[key]);
+  if(isOff)off++;else{duty++;if(shift==='day')day++;else night++;if(doOt){otDays++;otHours+=num('otPerDay')}}
+  rows.push('<tr><td>'+d+'</td><td>'+weekNames[wd]+'</td><td>'+(isOff?'—':(shift==='day'?'ডে':'নাইট'))+'</td><td>'+(isOff?'অফ-ডে':'ডিউটি')+'</td><td>'+(isOff?'—':'<input aria-label="'+d+' তারিখের OT" class="otcheck" data-day="'+d+'" type="checkbox" '+(doOt?'checked':'')+' style="width:auto;margin:0">')+'</td></tr>');
+ }
+ $('calendarRows').innerHTML=rows.join('');$('workdays').value=duty;$('present').value=duty;$('day').value=day;$('night').value=night;$('off').value=off;
+ $('offday').value=offDays.map(i=>weekNames[i]).join(', ')||'নির্বাচিত নয়';$('otDays').value=otDays;$('otHours').value=otHours;
+ $('calendarSummary').textContent='মোট '+daysInMonth+' দিন | ডিউটি '+duty+' দিন | অফ-ডে '+off+' দিন | OT '+otDays+' দিন / '+otHours+' ঘণ্টা';
+ document.querySelectorAll('.otcheck').forEach(x=>x.addEventListener('change',()=>{scheduleState[x.dataset.day]=x.checked;buildSchedule();calc()}));calc();
+}
 function calc(){
  let basic=num('basic'), otRate=num('otRate');
  if($('otAuto').checked){otRate=basic*2/208;$('otRate').value=otRate.toFixed(2)}
@@ -112,13 +146,16 @@ function calc(){
 function renderRecords(){$('recordRows').innerHTML=records.map(r=>'<tr><td>'+r.month+'</td><td>'+r.empid+'</td><td>'+r.name+'</td><td>'+r.unit+'</td><td>'+r.grade+'</td><td>'+money(r.net)+'</td></tr>').join('')||'<tr><td colspan="6">কোনো রেকর্ড নেই</td></tr>'}
 function saveRecord(){let c=calc(),r={};ids.forEach(i=>r[i]=$(i).value);Object.assign(r,c);records.unshift(r);localStorage.setItem('salaryRecords',JSON.stringify(records));renderRecords();alert('বেতন সংরক্ষণ হয়েছে।')}
 function renderGradeSettings(){$('gradeSettings').innerHTML=Object.keys(gradeBasics).map(g=>'<label>'+g+'ম গ্রেড বেসিক (৳)<input type="number" min="0" id="g'+g+'" value="'+gradeBasics[g]+'"></label>').join('')}
-ids.forEach(i=>$(i).addEventListener('input',calc));$('otAuto').addEventListener('change',calc);
+ids.forEach(i=>$(i).addEventListener('input',()=>{if(i==='month')scheduleState={};if(i==='month')buildSchedule();else calc()}));
+['month','shiftStart','otPerDay'].forEach(i=>$(i).addEventListener('change',()=>{if(i==='month')scheduleState={};buildSchedule()}));
+document.querySelectorAll('.offweekday').forEach(x=>x.addEventListener('change',buildSchedule));
+$('otAuto').addEventListener('change',calc);
 $('grade').addEventListener('change',()=>{let v=gradeBasics[$('grade').value];if(v>0)$('basic').value=v;calc()});
 $('save').onclick=saveRecord;$('reset').onclick=()=>{if(confirm('ফর্মের তথ্য রিসেট করবেন?'))location.reload()};
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['maker','records','settings'].forEach(s=>$(s).classList.toggle('hidden',s!==b.dataset.tab));if(b.dataset.tab==='records')renderRecords();if(b.dataset.tab==='settings')renderGradeSettings()});
 $('saveSettings').onclick=()=>{Object.keys(gradeBasics).forEach(g=>gradeBasics[g]=Number($('g'+g).value)||0);localStorage.setItem('gradeBasics',JSON.stringify(gradeBasics));if(gradeBasics[$('grade').value]>0)$('basic').value=gradeBasics[$('grade').value];calc();alert('গ্রেড সেটিংস সংরক্ষণ হয়েছে')};
 $('clear').onclick=()=>{if(confirm('সব সংরক্ষিত রেকর্ড মুছবেন?')){records=[];localStorage.removeItem('salaryRecords');renderRecords()}};
 $('export').onclick=()=>{let csv=['Month,ID,Name,Unit,Grade,Basic,OT Hours,OT Amount,Net Salary',...records.map(r=>[r.month,r.empid,r.name,r.unit,r.grade,r.basic,r.otHours,r.ot,r.net].map(x=>'"'+String(x??'').replaceAll('"','""')+'"').join(','))].join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='salary-records.csv';a.click();URL.revokeObjectURL(a.href)};
-renderGradeSettings();calc();renderRecords();
+renderGradeSettings();buildSchedule();renderRecords();
 </script>
 </body></html>
