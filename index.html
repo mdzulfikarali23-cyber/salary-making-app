@@ -118,7 +118,7 @@ const $=id=>document.getElementById(id), money=n=>'৳ '+(Number(n)||0).toLocale
 const ids=['unit','month','empid','name','grade','basic','workdays','present','day','night','off','offday','housePct','medical','otherAllow','foodAllow','incrementPct','incrementYears','otHours','otRate','bonus','tiffinDays','tiffinRate','nightDays','nightRate','otherBonus','deduct'];
 let records=JSON.parse(localStorage.getItem('salaryRecords')||'[]');
 let gradeBasics=JSON.parse(localStorage.getItem('gradeBasics')||'{"1":0,"2":0,"3":9000,"4":0,"5":0,"6":0,"7":0}');
-let scheduleState={}, dayDetails={};
+let scheduleState={}, dayDetails={}, lastShiftStart=$('shiftStart').value;
 const draftWages={worker:{1:{basic:12180,transport:730},2:{basic:11180,transport:730},3:{basic:10648,transport:700},4:{basic:9180,transport:730}},employee:{1:{basic:15380,transport:730},2:{basic:12520,transport:730},3:{basic:11850,transport:730},4:null}};
 function applyDraftWage(){const type=$('wageType').value,g=Number($('gazetteGrade').value),w=draftWages[type][g];if(!w){$('basic').value=0;$('medical').value=1000;$('housePct').value=50;$('otherAllow').value=730;$('foodAllow').value=1500;return;} $('basic').value=w.basic;$('housePct').value=50;$('medical').value=1000;$('otherAllow').value=w.transport;$('foodAllow').value=1500;calc();}
 const weekNames=['রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার','শনিবার'];
@@ -129,9 +129,9 @@ function buildSchedule(){
  const parts=v.split('-').map(Number),yr=parts[0],mo=parts[1],daysInMonth=new Date(yr,mo,0).getDate(),offDays=selectedOffDays();
  let duty=0,off=0,day=0,night=0,otDays=0,otHours=0,tiffinDays=0,nightBillDays=0,rows=[];
  for(let d=1;d<=daysInMonth;d++){
-  const wd=new Date(yr,mo-1,d).getDay(),isOff=offDays.includes(wd),shift=(Math.floor((d-1)/7)%2===0)?$('shiftStart').value:($('shiftStart').value==='day'?'night':'day');
-  const key=String(d);
-  if(!dayDetails[key])dayDetails[key]={status:isOff?'off':'present',ot:isOff?0:num('otPerDay'),tiffin:!isOff,nightBill:!isOff&&shift==='night'};
+  const wd=new Date(yr,mo-1,d).getDay(),isOff=offDays.includes(wd),firstWeekday=new Date(yr,mo-1,1).getDay(),daysSinceSaturday=(firstWeekday+1)%7,weekIndex=Math.floor((d-1+daysSinceSaturday)/7),shift=(weekIndex%2===0)?$('shiftStart').value:($('shiftStart').value==='day'?'night':'day');
+  const key=String(d),defaultOT=wd===5?(shift==='night'?6:0):num('otPerDay');
+  if(!dayDetails[key])dayDetails[key]={status:isOff?'off':'present',ot:isOff?0:defaultOT,tiffin:!isOff,nightBill:!isOff&&shift==='night'};
   const item=dayDetails[key];if(isOff)item.status='off';else if(item.status==='off')item.status='present';
   const present=item.status==='present';
   if(isOff||item.status==='off')off++;
@@ -148,7 +148,7 @@ function buildSchedule(){
  $('workdays').value=daysInMonth-off;$('present').value=duty;$('day').value=day;$('night').value=night;$('off').value=off;
  $('tiffinDays').value=tiffinDays;$('nightDays').value=nightBillDays;$('otDays').value=otDays;$('otHours').value=otHours;
  $('calendarSummary').textContent='মাসের দিন '+daysInMonth+' | উপস্থিত '+duty+' | অনুপস্থিত '+(daysInMonth-off-duty)+' | অফ-ডে '+off+' | OT '+otDays+' দিন / '+otHours+' ঘণ্টা | নাস্তা '+tiffinDays+' দিন | নাইট বিল '+nightBillDays+' দিন';
- document.querySelectorAll('.daystatus').forEach(x=>x.addEventListener('change',()=>{const z=dayDetails[x.dataset.day];z.status=x.value;if(x.value!=='present'){z.ot=0;z.tiffin=false;z.nightBill=false}else{z.ot=num('otPerDay')}buildSchedule();calc()}));
+ document.querySelectorAll('.daystatus').forEach(x=>x.addEventListener('change',()=>{const z=dayDetails[x.dataset.day];z.status=x.value;if(x.value!=='present'){z.ot=0;z.tiffin=false;z.nightBill=false}else{const dayNo=Number(x.dataset.day),parts=$('month').value.split('-').map(Number),wd=new Date(parts[0],parts[1]-1,dayNo).getDay(),firstWD=new Date(parts[0],parts[1]-1,1).getDay(),wk=Math.floor((dayNo-1+(firstWD+1)%7)/7),sh=(wk%2===0)?$('shiftStart').value:($('shiftStart').value==='day'?'night':'day');z.ot=wd===5?(sh==='night'?6:0):num('otPerDay')}buildSchedule();calc()}));
  document.querySelectorAll('.dayot').forEach(x=>x.addEventListener('change',()=>{dayDetails[x.dataset.day].ot=Math.max(0,Number(x.value)||0);buildSchedule();calc()}));
  document.querySelectorAll('.tiffincheck').forEach(x=>x.addEventListener('change',()=>{dayDetails[x.dataset.day].tiffin=x.checked;buildSchedule();calc()}));
  document.querySelectorAll('.nightcheck').forEach(x=>x.addEventListener('change',()=>{dayDetails[x.dataset.day].nightBill=x.checked;buildSchedule();calc()}));
@@ -169,7 +169,7 @@ function renderRecords(){$('recordRows').innerHTML=records.map(r=>'<tr><td>'+r.m
 function saveRecord(){let c=calc(),r={};ids.forEach(i=>r[i]=$(i).value);r.dayDetails=JSON.parse(JSON.stringify(dayDetails));Object.assign(r,c);records.unshift(r);localStorage.setItem('salaryRecords',JSON.stringify(records));renderRecords();alert('বেতন সংরক্ষণ হয়েছে।')}
 function renderGradeSettings(){$('gradeSettings').innerHTML=Object.keys(gradeBasics).map(g=>'<label>'+g+'ম গ্রেড বেসিক (৳)<input type="number" min="0" id="g'+g+'" value="'+gradeBasics[g]+'"></label>').join('')}
 ids.forEach(i=>$(i).addEventListener('input',()=>{if(i==='month')scheduleState={};if(i==='month')buildSchedule();else calc()}));
-['month','shiftStart','otPerDay'].forEach(i=>$(i).addEventListener('change',()=>{if(i==='month'){scheduleState={};dayDetails={}}if(i==='otPerDay'){Object.values(dayDetails).forEach(x=>{if(x.status==='present'&&(!x.ot||x.ot===3))x.ot=num('otPerDay')})}buildSchedule()}));
+['month','shiftStart','otPerDay'].forEach(i=>$(i).addEventListener('change',()=>{if(i==='month'){scheduleState={};dayDetails={}}if(i==='shiftStart'&&$('month').value){const [yy,mm]=$('month').value.split('-').map(Number),firstWD=new Date(yy,mm-1,1).getDay(),offset=(firstWD+1)%7;Object.entries(dayDetails).forEach(([k,v])=>{const d=Number(k),wd=new Date(yy,mm-1,d).getDay();if(wd===5&&v.status==='present'&&v.ot===(lastShiftStart==='night'?6:0)){const wk=Math.floor((d-1+offset)/7),sh=(wk%2===0)?$('shiftStart').value:($('shiftStart').value==='day'?'night':'day');v.ot=sh==='night'?6:0}});lastShiftStart=$('shiftStart').value}if(i==='otPerDay'){Object.entries(dayDetails).forEach(([k,x])=>{if(x.status==='present'){const [yy,mm]=$('month').value.split('-').map(Number),d=Number(k),wd=new Date(yy,mm-1,d).getDay();if(wd!==5&&(!x.ot||x.ot===3))x.ot=num('otPerDay')}})}buildSchedule()}));
 document.querySelectorAll('.offweekday').forEach(x=>x.addEventListener('change',buildSchedule));
 $('otAuto').addEventListener('change',calc);
 $('grade').addEventListener('change',()=>{let v=gradeBasics[$('grade').value];if(v>0)$('basic').value=v;calc()});
