@@ -149,7 +149,7 @@ function buildSchedule(){
  $('tiffinDays').value=tiffinDays;$('nightDays').value=nightBillDays;$('otDays').value=otDays;$('otHours').value=otHours;
  $('calendarSummary').textContent='মাসের দিন '+daysInMonth+' | উপস্থিত '+duty+' | অনুপস্থিত '+(daysInMonth-off-duty)+' | অফ-ডে '+off+' | OT '+otDays+' দিন / '+otHours+' ঘণ্টা | নাস্তা '+tiffinDays+' দিন | নাইট বিল '+nightBillDays+' দিন';
  document.querySelectorAll('.daystatus').forEach(x=>x.addEventListener('change',()=>{const z=dayDetails[x.dataset.day];z.status=x.value;if(x.value!=='present'){z.ot=0;z.tiffin=false;z.nightBill=false}else{z.ot=num('otPerDay')}buildSchedule();calc()}));
- document.querySelectorAll('.dayot').forEach(x=>x.addEventListener('input',()=>{dayDetails[x.dataset.day].ot=Math.max(0,Number(x.value)||0);buildSchedule();calc()}));
+ document.querySelectorAll('.dayot').forEach(x=>x.addEventListener('change',()=>{dayDetails[x.dataset.day].ot=Math.max(0,Number(x.value)||0);buildSchedule();calc()}));
  document.querySelectorAll('.tiffincheck').forEach(x=>x.addEventListener('change',()=>{dayDetails[x.dataset.day].tiffin=x.checked;buildSchedule();calc()}));
  document.querySelectorAll('.nightcheck').forEach(x=>x.addEventListener('change',()=>{dayDetails[x.dataset.day].nightBill=x.checked;buildSchedule();calc()}));
  calc();
